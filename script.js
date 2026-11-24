@@ -37,9 +37,9 @@
     <div class="hi">
       <h1 class="hi__title">
         <span class="hi__line">Hi, I'm <span class="hi__avatar">${H.avatar ? `<img src="${esc(H.avatar)}" alt="" />` : `<span>${esc(initial)}</span>`}</span> ${esc(D.name)}!</span>
-        <span class="hi__line hi__soft">${esc(H.lead ?? "I'm a")}</span>
-        <span class="hi__line">${esc(H.role)} <span class="hi__soft">${esc(H.link ?? "at")}</span></span>
-        <span class="hi__line hi__line--last"><span class="hi__accent">${esc(H.org)}</span></span>
+        <span class="hi__line hi__soft">${esc(H.lead)}</span>
+        <span class="hi__line">${esc(H.role)} <span class="hi__soft">${esc(H.connector)}</span></span>
+        <span class="hi__line hi__line--last"><span class="hi__accent">${esc(H.accent)}</span></span>
       </h1>
       <p class="sr-only">${esc(D.fullName || "")}. ${esc(D.tagline || "")}</p>
       <div class="hi__cta">
@@ -109,7 +109,11 @@
         ${icon(e.icon)}
         <h3 class="exp-card__title">${esc(e.title)}</h3>
         ${e.sub ? `<p class="exp-card__sub">${esc(e.sub)}</p>` : ""}
-        <p class="exp-card__body">${esc(e.body)}</p>
+        <div class="exp-card__description">
+          <span class="exp-card__tag" aria-hidden="true">&lt;h3&gt;</span>
+          <p class="exp-card__body">${esc(e.body)}</p>
+          <span class="exp-card__tag" aria-hidden="true">&lt;/h3&gt;</span>
+        </div>
       </article>`
     )
     .join("");

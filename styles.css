@@ -175,9 +175,11 @@ img { max-width: 100%; display: block; }
   --card-rule: var(--second);
   position: relative;
   overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
+  display: grid;
+  grid-row: span 4;
+  grid-template-rows: subgrid;
+  row-gap: 0;
+  align-items: start;
   padding: clamp(20px, 3vw, 34px);
   border: 1px solid color-mix(in srgb, var(--line) 55%, transparent);
   border-radius: 5px 5px 26px 5px;
@@ -210,11 +212,25 @@ img { max-width: 100%; display: block; }
   letter-spacing: -.025em;
 }
 .exp-card__sub {
+  grid-row: 3;
   margin: 12px 0 0;
   color: var(--card-detail);
   font: 500 13px/1.55 var(--mono);
 }
-.exp-card__body { margin: 16px 0 0; font-size: 14px; line-height: 1.65; }
+.exp-card__description {
+  grid-row: 4;
+  display: grid;
+  gap: 6px;
+  margin-top: 16px;
+}
+.exp-card__tag { color: var(--card-detail); font: 12px/1.4 var(--mono); }
+.exp-card__body {
+  margin: 0;
+  padding-left: 12px;
+  border-left: 2px solid var(--line);
+  font-size: 14px;
+  line-height: 1.65;
+}
 
 /* ── Work ── */
 .work__top {

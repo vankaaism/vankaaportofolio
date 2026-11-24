@@ -9,14 +9,13 @@ window.PORTFOLIO = {
   fullName: "Muchamad Zovanka Al-Maizani",
   tagline: "Philosophy student building at the intersection of psychology, philosophy and AI.",
 
-  // ── Hero ── "Hi, I'm [avatar] Vankaa!" / "<lead> <role> <link>" / "<org>" [status]
+  // ── Hero ──
   hero: {
     avatar: "img/me.jpg",
-    // Renders as: "<lead> <role> <link>" / "<org>"  →  "An aspiring polymath across" / "philosophy, psychology and AI."
     lead: "An aspiring",
-    role: "polymath",
-    link: "across",
-    org: "philosophy, psychology and AI.",
+    role: "researcher",
+    connector: "across",
+    accent: "psychology and computation.",
     status: "Open to collaborate",
     ctaText: "Feel free to explore my portfolio and reach out\n— I'd love to connect!",
   },
@@ -66,19 +65,19 @@ window.PORTFOLIO = {
       icon: "code",
       title: "Artificial Intelligence & Software Development",
       sub: "Python · Machine Learning · Data Analysis · Web Development",
-      body: "Zovanka applies computational thinking to solve problems, analyze data, and build functional digital solutions. His technical interests include machine learning, computational modeling, and human-centered artificial intelligence.",
+      body: "Zovanka applies computational methods to analyze data, solve problems, and build functional digital solutions, with a growing focus on artificial intelligence.",
     },
     {
       icon: "book",
-      title: "Research & Data Analysis",
-      sub: "Cognitive Science · Literature Review · Scientific Writing · Critical Thinking",
-      body: "Zovanka examines scientific literature, evaluates theoretical and empirical evidence, and communicates interdisciplinary findings. His research interests encompass human cognition, decision-making, and human–AI interaction.",
+      title: "Research & Scientific Communication",
+      sub: "Cognitive Science · Literature Review · Scientific Writing",
+      body: "Zovanka examines scientific literature, evaluates empirical evidence, and communicates interdisciplinary insights, particularly in human cognition and artificial intelligence.",
     },
     {
       icon: "clipboard",
       title: "Project & Program Management",
-      sub: "Strategic Planning · Stakeholder Management · Leadership · Program Execution",
-      body: "Zovanka translates strategic objectives into actionable initiatives through program planning, stakeholder engagement, and cross-functional collaboration. His experience spans educational programs, community engagement, and organizational management.",
+      sub: "Strategic Planning · Stakeholder Management · Leadership",
+      body: "Zovanka translates strategic objectives into actionable programs through structured planning, stakeholder engagement, and cross-functional collaboration.",
     },
   ],
 
