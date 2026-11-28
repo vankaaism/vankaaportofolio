@@ -16,8 +16,41 @@
   };
   const icon = (n) =>
     `<svg class="exp-card__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n] || ICONS.code}</svg>`;
-  const media = (src, alt) =>
-    src ? `<img src="${esc(src)}" alt="${esc(alt)}" loading="lazy" />` : `<div class="placeholder">add image</div>`;
+  const projectPoster = (project) =>
+    project.animation ? `img/loops/${project.animation}.webp` : project.image;
+  const cover = (project) => {
+    const poster = projectPoster(project);
+    if (project.animation) {
+      return `<video class="project-loop" src="img/loops/${esc(project.animation)}.mp4" poster="${esc(poster)}"
+                     loop muted playsinline preload="none" aria-hidden="true"></video>`;
+    }
+    return poster ? `<img src="${esc(poster)}" alt="" loading="lazy" />` :
+      `<span aria-hidden="true">${esc(initials(project.title))}</span>`;
+  };
+
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  const visibleLoops = new Set();
+  const syncProjectLoops = () => {
+    visibleLoops.forEach((video) => {
+      if (document.hidden || reducedMotion.matches) video.pause();
+      else video.play().catch(() => {});
+    });
+  };
+  const loopObserver = new IntersectionObserver((entries) => {
+    entries.forEach(({ target, isIntersecting }) => {
+      if (isIntersecting) visibleLoops.add(target);
+      else {
+        visibleLoops.delete(target);
+        target.pause();
+      }
+    });
+    syncProjectLoops();
+  }, { threshold: .2 });
+  const observeProjectLoops = (region) => {
+    region.querySelectorAll(".project-loop").forEach((video) => loopObserver.observe(video));
+  };
+  document.addEventListener("visibilitychange", syncProjectLoops);
+  reducedMotion.addEventListener("change", syncProjectLoops);
   const initials = (s = "") => s.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join("");
   const host = (u = "") => u.replace(/^https?:\/\//, "").replace(/\/$/, "");
 
@@ -26,10 +59,6 @@
   const H = D.hero || {};
   const initial = (D.name || "?")[0].toUpperCase();
   const cardPill = (t) => `<span class="pill">${esc(t)}</span>`;
-
-  const expItems = (D.volunteering || [])
-    .map((x) => `<li><strong>${esc(x.role)}${x.org ? ` at ${esc(x.org)}` : ""}</strong><span>${esc([x.period, x.cause].filter(Boolean).join(" · "))}</span></li>`)
-    .join("");
 
   const steps = D.howIWork || [];
 
@@ -48,13 +77,7 @@
       </div>
     </div>`;
 
-  // ── Volunteering + How I work cards (sit under the Expertise grid) ──
-  $("[data-bento]").innerHTML = `
-      <article class="card card--exp">
-        ${cardPill("Volunteering")}
-        <div class="tl"><ul class="tl__list">${expItems}${expItems.replace(/<li>/g, '<li aria-hidden="true">')}</ul></div>
-      </article>
-
+  const howCard = `
       <article class="card card--how">
         ${cardPill("How I work")}
         <div class="how__body">
@@ -64,9 +87,9 @@
           ${steps.map((st, i) => `<button role="tab" data-step="${i}" aria-selected="${i === 0}">${esc(steps[i].label || `Step ${String(i + 1).padStart(2, "0")}`)}</button>`).join("")}
         </div>
       </article>
-`;
+  `;
 
-  // Size the teal line ("philosophy, psychology and AI.") to exactly the width of the
+  // Size the teal line to exactly the width of the
   // "Hi, I'm … Vankaa!" line, on every screen size, so the headline reads as one block.
   const fitAccent = () => {
     const el = $(".hi__accent");
@@ -93,12 +116,7 @@
   document.fonts?.ready.then(fitHero);
   addEventListener("resize", fitHero, { passive: true });
 
-  $(".how__tabs")?.addEventListener("click", (e) => {
-    const b = e.target.closest("button");
-    if (!b) return;
-    document.querySelectorAll(".how__tabs button").forEach((x) => x.setAttribute("aria-selected", x === b));
-    document.querySelectorAll(".how__panel").forEach((p) => (p.hidden = p.dataset.step !== b.dataset.step));
-  });
+
 
   // ── Expertise ──
 
@@ -125,8 +143,7 @@
     <div class="featured__stage">
     <div class="phone" aria-hidden="true">
       <div class="phone__body">
-        <div class="phone__screen">${media(f.image, f.title)}</div>
-        <div class="phone__notch"></div>
+        <div class="phone__screen">${cover(f)}</div>
       </div>
     </div>
     <svg class="featured__arrow" viewBox="0 0 140 130" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -142,118 +159,254 @@
       ${f.url ? `<a class="btn" href="${esc(f.url)}" target="_blank" rel="noopener">View Project</a>` : ""}
     </div>`;
 
-  // ── Selected Works (two-pane explorer: list on the left, detail on the right) ──
+  // ── Selected Projects ──
   const P = D.projects || [];
-  const cats = D.categories || [...new Set(P.map((p) => p.category))];
-  const catClass = (c) => `cat-${cats.indexOf(c) % 4}`;
-  const useYears = P.length && P.every((p) => p.year);
-  const groupOf = (p) => (useYears ? String(p.year) : p.status === "in progress" ? "Ongoing" : p.status === "published" ? "Published" : "Completed");
-  const groupOrder = useYears
-    ? [...new Set(P.map(groupOf))].sort((a, b) => b.localeCompare(a))
-    : ["Ongoing", "Completed", "Published"].filter((g) => P.some((p) => groupOf(p) === g));
-  const pad = (n) => String(n).padStart(2, "0");
-  const linkLabel = (u) => (/github\.com/.test(u) ? "View on GitHub" : /medium\.com/.test(u) ? "Read on Medium" : "View project");
-
-  const thumb = (p) =>
-    p.image ? `<img src="${esc(p.image)}" alt="" loading="lazy" />` : `<span class="${catClass(p.category)}">${esc((p.title.match(/[A-Za-z0-9]/) || ["•"])[0].toUpperCase())}</span>`;
-
-  $("[data-works]").innerHTML = `
-    <div class="works__panel">
-      <h3 class="works__tab">Selected Works</h3>
-      <div class="works__chips" role="group" aria-label="Filter by category">
-        ${cats.map((c) => `<button class="chip ${catClass(c)}" data-cat="${esc(c)}" aria-pressed="true"><i></i>${esc(c)}</button>`).join("")}
+  const projectTabs = ["AI & Software", "Research & Data", "Social Innovation"];
+  const linkLabel = (url) => /github\.com/.test(url) ? "View on GitHub" : "View project";
+  const works = $("[data-works]");
+  works.innerHTML = `
+    <h3 class="projects__title" id="selected-projects-title">Selected Projects</h3>
+    <div class="projects__folder">
+      <div class="projects__stack" aria-hidden="true">
+        ${D.categories.map(() => '<span class="projects__layer"></span>').join("")}
       </div>
-      <div class="works__list" role="listbox" aria-label="Projects">
-        ${groupOrder
-          .map(
-            (g) => `
-          <div class="works__group" data-group="${esc(g)}">
-            <p class="works__year">${esc(g)}</p>
-            ${P.map((p, i) => [p, i])
-              .filter(([p]) => groupOf(p) === g)
-              .map(
-                ([p, i]) => `
-              <button class="wk ${catClass(p.category)}" role="option" data-i="${i}" data-cat="${esc(p.category)}" aria-selected="false">
-                <span class="wk__ctx">${esc(p.context || p.category)}</span>
-                <span class="wk__title">${esc(p.title)}</span>
-                <span class="wk__desc">${esc(p.description || "")}</span>
-                <span class="wk__thumb" aria-hidden="true">${thumb(p)}</span>
-              </button>`
-              )
-              .join("")}
-          </div>`
-          )
-          .join("")}
+      <div class="projects__tabs" role="tablist" aria-labelledby="selected-projects-title">
+        ${D.categories.map((category, index) => `
+          <button class="projects__tab" type="button" role="tab" id="project-tab-${index}"
+                  aria-controls="project-sheet-${index}" aria-selected="false" tabindex="${index === 0 ? 0 : -1}">
+            ${esc(projectTabs[index] || category)}
+          </button>`).join("")}
+      </div>
+      <div class="projects__pages" id="project-pages" hidden>
+        ${D.categories.map((category, index) => `
+          <div class="projects__sheet" id="project-sheet-${index}" role="tabpanel"
+               aria-labelledby="project-tab-${index}" hidden>
+            <span class="projects__paper-tab" aria-hidden="true">${esc(projectTabs[index] || category)}</span>
+            <div class="projects__sheet-grid">
+            ${P.map((project, projectIndex) => project.category === category ? `
+              <button class="project-thumb" type="button" data-project="${projectIndex}" aria-haspopup="dialog">
+                <span class="project-thumb__image">${cover(project)}</span>
+                <span class="project-thumb__title">${esc(project.title)}</span>
+              </button>` : "").join("")}
+            </div>
+          </div>`).join("")}
+      </div>
+      <div class="projects__front">
+        <div class="projects__how">${howCard}</div>
+        <button class="projects__close" type="button" aria-controls="project-pages" hidden>Close folder</button>
       </div>
     </div>
-    <div class="works__detail" data-detail aria-live="polite"></div>`;
-
-  const showWork = (i, { scroll = false } = {}) => {
-    const p = P[i];
-    if (!p) return;
-    document.querySelectorAll(".wk").forEach((w) => w.setAttribute("aria-selected", w.dataset.i === String(i)));
-    const code = `${(p.category || "").slice(0, 3).toUpperCase()}-${pad(i + 1)}${(p.status || "").replace(/\W/g, "").slice(0, 2).toUpperCase()}`;
-    $("[data-detail]").innerHTML = `
-      <div class="detail__screen ${catClass(p.category)}">
-        <div class="detail__media">${p.image ? `<img src="${esc(p.image)}" alt="${esc(p.title)}" />` : `<span class="detail__mark">${esc((p.title.match(/[A-Za-z0-9]/) || ["•"])[0].toUpperCase())}</span>`}</div>
-        <span class="detail__fig">FIG. ${pad(i + 1)} / ${pad(P.length)}</span>
-        <span class="detail__code">${esc(code)}</span>
-        <button class="detail__nav detail__nav--prev" data-step="-1" aria-label="Previous project">‹</button>
-        <button class="detail__nav detail__nav--next" data-step="1" aria-label="Next project">›</button>
+    <dialog class="project-preview" aria-labelledby="project-preview-title">
+      <div class="project-preview__bar">
+        <nav class="project-preview__files" aria-label="Switch project">
+          ${P.map((project, index) => `<button class="project-preview__file" type="button" data-file="${index}" title="${esc(project.title)}">${esc(project.title)}</button>`).join("")}
+        </nav>
+        <form method="dialog"><button class="project-preview__close" aria-label="Close project preview" autofocus>×</button></form>
       </div>
-      <h3 class="detail__title">${esc(p.title)}</h3>
-      <p class="detail__meta">
-        ${p.context ? `<span><b>Type</b> ${esc(p.context)}</span>` : ""}
-        ${p.status ? `<span><b>Status</b> ${esc(p.status)}</span>` : ""}
-        ${p.year ? `<span><b>Year</b> ${esc(p.year)}</span>` : ""}
-      </p>
-      <span class="detail__tag">${esc(p.category)}</span>
-      <hr class="detail__rule" />
-      ${p.description ? `<p class="detail__desc">${esc(p.description)}</p>` : ""}
-      ${p.url ? `<a class="detail__link" href="${esc(p.url)}" target="_blank" rel="noopener">${linkLabel(p.url)} ↗</a>` : `<p class="detail__soon">Link coming soon.</p>`}`;
-    $("[data-detail]").classList.remove("swap");
-    void $("[data-detail]").offsetWidth;
-    $("[data-detail]").classList.add("swap");
-    if (scroll && matchMedia("(max-width: 900px)").matches) $("[data-detail]").scrollIntoView({ behavior: "smooth", block: "start" });
+      <div class="project-preview__content"></div>
+    </dialog>`;
+
+  observeProjectLoops(works);
+
+  $(".how__tabs")?.addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    document.querySelectorAll(".how__tabs button").forEach((x) => x.setAttribute("aria-selected", x === b));
+    document.querySelectorAll(".how__panel").forEach((p) => (p.hidden = p.dataset.step !== b.dataset.step));
+  });
+
+  const tabs = [...works.querySelectorAll('.projects__tab')];
+  const folder = works.querySelector(".projects__folder");
+  const how = works.querySelector(".projects__how");
+  const pages = works.querySelector(".projects__pages");
+  const closeFolder = works.querySelector(".projects__close");
+  const sheets = [...works.querySelectorAll('[role="tabpanel"]')];
+  const preview = works.querySelector(".project-preview");
+  const previewContent = preview.querySelector(".project-preview__content");
+
+  let openTab = -1;
+
+  const selectTab = (index, focusIndex = index) => {
+    if (index === openTab) return;
+    const previous = openTab;
+    openTab = index;
+    const isOpen = index !== -1;
+    const skipSlide = previous === -1 && index === 0;
+    const returnSheet = previous !== -1 && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+    folder.classList.toggle("is-open", isOpen);
+    folder.classList.toggle("is-closing", !isOpen && returnSheet);
+    how.hidden = isOpen || returnSheet;
+    pages.hidden = !isOpen && !returnSheet;
+    closeFolder.hidden = !isOpen;
+    tabs.forEach((tab, position) => {
+      const selected = position === index;
+      const sheet = sheets[position];
+      const leaving = !selected && (returnSheet && position === previous ||
+        sheet.classList.contains("projects__sheet--leaving"));
+      sheet.classList.toggle("projects__sheet--leaving", leaving);
+      tab.classList.toggle("projects__tab--returning", leaving);
+      sheet.inert = !selected;
+      if (selected) sheet.removeAttribute("aria-hidden");
+      else sheet.setAttribute("aria-hidden", "true");
+      tab.setAttribute("aria-selected", selected);
+      tab.tabIndex = position === focusIndex ? 0 : -1;
+      sheet.classList.toggle("projects__sheet--instant", selected && skipSlide);
+      sheet.hidden = !selected && !leaving;
+    });
   };
 
-  const visible = () => [...document.querySelectorAll(".wk:not([hidden])")].map((w) => +w.dataset.i);
-  let current = visible()[0] ?? 0;
-  showWork(current);
-
-  $(".works__list").addEventListener("click", (e) => {
-    const w = e.target.closest(".wk");
-    if (w) showWork((current = +w.dataset.i), { scroll: true });
-  });
-  $(".works__list").addEventListener("keydown", (e) => {
-    if (!["ArrowDown", "ArrowUp"].includes(e.key)) return;
-    e.preventDefault();
-    const v = visible(), k = v.indexOf(current);
-    current = v[(k + (e.key === "ArrowDown" ? 1 : -1) + v.length) % v.length];
-    showWork(current);
-    document.querySelector(`.wk[data-i="${current}"]`).focus();
-  });
-  $("[data-detail]").addEventListener("click", (e) => {
-    const b = e.target.closest(".detail__nav");
-    if (!b) return;
-    const v = visible(), k = v.indexOf(current);
-    current = v[(k + +b.dataset.step + v.length) % v.length];
-    showWork(current);
-    document.querySelector(`.wk[data-i="${current}"]`).scrollIntoView({ block: "nearest", behavior: "smooth" });
-  });
-  $(".works__chips").addEventListener("click", (e) => {
-    const c = e.target.closest(".chip");
-    if (!c) return;
-    c.setAttribute("aria-pressed", c.getAttribute("aria-pressed") !== "true");
-    let on = [...document.querySelectorAll('.chip[aria-pressed="true"]')].map((x) => x.dataset.cat);
-    if (!on.length) {
-      document.querySelectorAll(".chip").forEach((x) => x.setAttribute("aria-pressed", "true"));
-      on = cats;
+  const finishSheetReturn = (event) => {
+    if (event.animationName !== "return-project-sheet") return;
+    const sheet = event.target;
+    if (!sheet.classList.contains("projects__sheet--leaving")) return;
+    sheet.hidden = true;
+    sheet.classList.remove("projects__sheet--leaving");
+    document.getElementById(sheet.getAttribute("aria-labelledby")).classList.remove("projects__tab--returning");
+    if (openTab === -1 && !pages.querySelector(".projects__sheet--leaving")) {
+      folder.classList.remove("is-closing");
+      pages.hidden = true;
+      how.hidden = false;
     }
-    document.querySelectorAll(".wk").forEach((w) => (w.hidden = !on.includes(w.dataset.cat)));
-    document.querySelectorAll(".works__group").forEach((g) => (g.hidden = !g.querySelector(".wk:not([hidden])")));
-    const v = visible();
-    if (v.length && !v.includes(current)) showWork((current = v[0]));
+  };
+  pages.addEventListener("animationend", finishSheetReturn);
+  pages.addEventListener("animationcancel", finishSheetReturn);
+
+  works.querySelector(".projects__tabs").addEventListener("keydown", (event) => {
+    const index = tabs.indexOf(event.target);
+    const destinations = {
+      ArrowLeft: (index + tabs.length - 1) % tabs.length,
+      ArrowRight: (index + 1) % tabs.length,
+      Home: 0,
+      End: tabs.length - 1,
+    };
+    if (!Object.hasOwn(destinations, event.key)) return;
+    event.preventDefault();
+    const next = destinations[event.key];
+    tabs[index].tabIndex = -1;
+    tabs[next].tabIndex = 0;
+    tabs[next].focus();
+  });
+
+  works.addEventListener("click", (event) => {
+    const tab = event.target.closest(".projects__tab");
+    if (tab) {
+      selectTab(tabs.indexOf(tab));
+    }
+
+    const thumbnail = event.target.closest(".project-thumb");
+    if (!thumbnail) return;
+    const index = Number(thumbnail.dataset.project);
+    const source = thumbnail.getBoundingClientRect();
+    showProject(index);
+    preview.showModal();
+    const centerX = preview.offsetLeft + preview.offsetWidth / 2;
+    const centerY = preview.offsetTop + preview.offsetHeight / 2;
+    preview.style.setProperty("--paper-from-x", `${source.left + source.width / 2 - centerX}px`);
+    preview.style.setProperty("--paper-from-y", `${source.top + source.height / 2 - centerY}px`);
+    revealPreviewFile(index);
+  });
+
+  const files = preview.querySelector(".project-preview__files");
+  const fileButtons = [...files.querySelectorAll(".project-preview__file")];
+
+  const showProject = (index) => {
+    const project = P[index];
+    const categoryIndex = D.categories.indexOf(project.category);
+    preview.dataset.category = categoryIndex;
+    const siblings = P.flatMap((item, position) => item.category === project.category ? [position] : []);
+    const figure = siblings.indexOf(index);
+    const [previous, next] = [-1, 1].map((step) => siblings[(figure + step + siblings.length) % siblings.length]);
+    const formatFigure = (number) => String(number).padStart(2, "0");
+    previewContent.querySelectorAll(".project-loop").forEach((video) => {
+      loopObserver.unobserve(video);
+      visibleLoops.delete(video);
+      video.pause();
+    });
+    previewContent.innerHTML = `
+      <figure class="project-preview__frame">
+        <div class="project-preview__image">${cover(project)}</div>
+        ${siblings.length > 1 ? `
+          <button class="project-preview__step project-preview__step--prev" type="button" data-frame-file="${previous}" aria-label="Previous project">‹</button>
+          <button class="project-preview__step project-preview__step--next" type="button" data-frame-file="${next}" aria-label="Next project">›</button>` : ""}
+        <figcaption class="project-preview__figure">FIG. ${formatFigure(figure + 1)} / ${formatFigure(siblings.length)}</figcaption>
+      </figure>
+      <div class="project-preview__details">
+        ${project.status ? `<p class="project-preview__status">${esc(project.status)}</p>` : ""}
+        <h4 id="project-preview-title">${esc(project.title)}</h4>
+        ${project.context ? `<p class="project-preview__topics">${esc(project.context)}</p>` : ""}
+        <p class="project-preview__description">${esc(project.description)}</p>
+        ${project.libraries?.length || project.resources?.length ? `<dl class="project-preview__sources">
+          ${project.libraries?.length ? `<div><dt>Libraries & frameworks</dt><dd>${esc(project.libraries.join(" · "))}</dd></div>` : ""}
+          ${project.resources?.length ? `<div><dt>Resources</dt><dd>${esc(project.resources.join(" · "))}</dd></div>` : ""}
+        </dl>` : ""}
+        ${project.award ? `<p class="project-preview__award">${esc(project.award)}</p>` : ""}
+        ${project.url ? `<a class="project-preview__link" href="${esc(project.url)}" target="_blank" rel="noopener">${esc(project.linkLabel || linkLabel(project.url))} ↗</a>` : ""}
+      </div>`;
+    observeProjectLoops(previewContent);
+    fileButtons.forEach((button, position) => {
+      button.hidden = P[position].category !== project.category;
+      if (position === index) button.setAttribute("aria-current", "true");
+      else button.removeAttribute("aria-current");
+    });
+    previewContent.scrollTop = 0;
+  };
+
+  const revealPreviewFile = (index, animate = false) => {
+    const active = fileButtons[index];
+    const restoreFocus = files.contains(document.activeElement);
+    const starts = animate ? fileButtons.map((button) => button.getBoundingClientRect().left) : [];
+    fileButtons.forEach((button) => button.getAnimations().forEach((animation) => animation.cancel()));
+    files.append(active, ...fileButtons.filter((button) => button !== active));
+    if (restoreFocus) active.focus({ preventScroll: true });
+    files.scrollLeft = 0;
+
+    if (!animate) return;
+    const offsets = fileButtons.map((button, position) => starts[position] - button.getBoundingClientRect().left);
+    fileButtons.forEach((button, position) => {
+      const offset = Math.max(-files.clientWidth, Math.min(files.clientWidth, offsets[position]));
+      button.animate([{ transform: `translateX(${offset}px)` }, { transform: "none" }], {
+        duration: 260,
+        easing: "ease-out",
+      });
+    });
+    previewContent.getAnimations().forEach((animation) => animation.cancel());
+    previewContent.animate([{ opacity: .55, transform: "translateX(8px)" }, { opacity: 1, transform: "none" }], {
+      duration: 200,
+      easing: "ease-out",
+    });
+  };
+
+  files.addEventListener("click", (event) => {
+    const button = event.target.closest(".project-preview__file");
+    if (!button || button.hasAttribute("aria-current")) return;
+    const index = Number(button.dataset.file);
+    showProject(index);
+    revealPreviewFile(index, !matchMedia("(prefers-reduced-motion: reduce)").matches);
+  });
+
+  previewContent.addEventListener("click", (event) => {
+    const button = event.target.closest(".project-preview__step");
+    if (!button) return;
+    const direction = button.classList.contains("project-preview__step--prev") ? "prev" : "next";
+    const index = Number(button.dataset.frameFile);
+    showProject(index);
+    revealPreviewFile(index, !reducedMotion.matches);
+    previewContent.querySelector(`.project-preview__step--${direction}`).focus({ preventScroll: true });
+  });
+
+  closeFolder.addEventListener("click", () => {
+    const tab = tabs[openTab];
+    selectTab(-1, openTab);
+    tab.focus({ preventScroll: true });
+  });
+
+  preview.addEventListener("click", (event) => {
+    if (event.target !== preview) return;
+    const bounds = preview.getBoundingClientRect();
+    if (event.clientX < bounds.left || event.clientX > bounds.right ||
+        event.clientY < bounds.top || event.clientY > bounds.bottom) {
+      preview.close();
+    }
   });
 
   // ── Experience (accordion; native <details name> = only one open at a time) ──

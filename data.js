@@ -20,16 +20,6 @@ window.PORTFOLIO = {
     ctaText: "Feel free to explore my portfolio and reach out\n— I'd love to connect!",
   },
 
-  // ── Hero cards ──
-  // Volunteering highlights (scrolling timeline card in the hero). Newest first.
-  volunteering: [
-    { role: "Project Management Intern", org: "Youth Ranger Indonesia", period: "Mar 2026 - Jul 2026", cause: "Education" },
-    { role: "Secretary, Psychology Class of 2025", org: "International Open University", period: "Sep 2025 - Present", cause: "Education" },
-    { role: "RnD Apprentice", org: "DPM FIB UI", period: "Sep 2025 - Nov 2025", cause: "Civil Rights and Social Action" },
-    { role: "Audience Sustainability Manager", org: "TEDxTelkom University", period: "Dec 2024 - Jul 2025", cause: "Social Services" },
-    { role: "Volunteer Teacher, Rural Education Program", org: "Universitas Persatuan Islam", period: "Sep 2023 - Jan 2024", cause: "Education" },
-    { role: "Vice President of Education Affairs", org: "OSIS", period: "Jun 2022 - May 2023", cause: "Education" },
-  ],
   // "How I work": the scientific method as I apply it. label = tab text.
   howIWork: [
     {
@@ -90,75 +80,104 @@ window.PORTFOLIO = {
     title: "Tarseekh App",
     description:
       "A daily Quran companion for the Musabaqah Desain Aplikasi Al-Qur'an competition. Features a tajwid reading mode, highlight-to-ask AI tafsir, a recitation tracker, spaced-repetition memorization (SM-2) and daily quests.",
-    // Phone screen is exactly 390×844 pt — use a 1170×2532 px (@3x) screenshot so it maps 1:1.
     image: "img/tarseekh-live.png",
     url: "https://tarseekh.vercel.app/",
   },
 
-  // Filter order. "All" is added automatically.
-  categories: ["Software", "Research", "Writing"],
+  categories: [
+    "Artificial Intelligence & Software Development",
+    "Research & Computational Analysis",
+    "Strategy & Social Innovation",
+  ],
 
-  // Shown in the "Selected Works" explorer, grouped by status (or by `year` if you add one to every project).
-  // status: "completed" | "in progress" | "published"
-  // image: leave "" to get an auto-generated text cover
   projects: [
     {
+      title: "Tarseekh",
+      libraries: ["React", "Next.js", "Supabase JS", "Google Gen AI SDK"],
+      resources: ["Quran.com API v4", "Kemenag RI translation", "Tafsir Al-Muyassar", "Tafsir Ibnu Katsir"],
+      category: "Artificial Intelligence & Software Development",
+      context: "Educational Technology · Artificial Intelligence · Cognitive Psychology",
+      description: "An intelligent Qur’an learning platform integrating thematic exploration, memorization, and structured revision.",
+      status: "Completed",
+      award: "1st Place – Islamic Youth Festival, STT Terpadu Nurul Fikri",
+      url: "https://tarseekh.vercel.app/",
+      linkLabel: "Live Project",
+      animation: "tarseekh",
+    },
+    {
+      title: "LesTari",
+      libraries: ["MediaPipe", "OpenCV", "NumPy", "Three.js", "Kalidokit"],
+      resources: ["MediaPipe Pose Landmarker models", "Dance footage"],
+      category: "Artificial Intelligence & Software Development",
+      context: "Computer Vision · Motion Capture · Cultural Preservation",
+      description: "A computer vision project exploring how traditional dance movements can be captured and transformed into digital animation to support cultural preservation.",
+      status: "Ongoing",
+      url: "https://github.com/vankaaism/motion_capture_humdig",
+      animation: "lestari",
+    },
+    {
       title: "Temu",
-      context: "Python CLI", // small label above the title
-      category: "Software",
-      description:
-        "Python CLI that recommends campus student clubs from interest ratings, with vote percentages and consent-based member matching. Built around the idea of social capital.",
+      resources: ["Social capital theory"],
+      category: "Artificial Intelligence & Software Development",
+      context: "Python · Recommendation Systems · Social Capital",
+      description: "A Python-based CLI that recommends student organizations based on personal interests and facilitates consent-based member matching, drawing on the concept of social capital.",
+      status: "Completed",
       url: "https://github.com/vankaaism/ukmrecommender",
-      image: "img/works/temu.svg",
-      status: "completed",
-    },
-    {
-      title: "Calibry",
-      context: "Data experiment", // small label above the title
-      category: "Software",
-      description: "CLI that derives calorie formulas from the Fitbit Kaggle dataset and tests them against my own Garmin data.",
-      url: "https://github.com/vankaaism/colibry",
-      image: "img/works/calibry.svg",
-      status: "in progress",
-    },
-    {
-      title: "LesTari", // lestari (preserved) + tari (dance)
-      context: "Computer vision", // small label above the title
-      category: "Software",
-      description:
-        "A demonstration of how technology can support cultural preservation: computer-vision motion capture that turns traditional dance movement into animation.",
-      url: "https://github.com/vankaaism/motion_capture_humdig", // repo name: motion_capture_humdig
-      image: "img/works/lestari.svg",
-      status: "in progress",
+      animation: "temu",
     },
     {
       title: "Matrices in EEG Emotion Recognition",
-      context: "Paper analysis", // small label above the title
-      category: "Research",
-      description:
-        "Analysis of how SPD matrices are used in Wang et al. (2021), a Pattern Recognition paper on EEG emotion recognition.",
-      url: "", // TODO
-      image: "img/works/eeg.svg",
-      status: "completed",
+      resources: ["Wang et al. (2021), Pattern Recognition"],
+      category: "Research & Computational Analysis",
+      context: "Affective Computing · Linear Algebra · Cognitive Science",
+      description: "An analysis of symmetric positive definite (SPD) matrices and their application to EEG-based emotion recognition and cross-subject domain adaptation in Wang et al. (2021).",
+      status: "Completed",
+      animation: "eeg",
+    },
+    {
+      title: "CalibryCLI",
+      libraries: ["Python standard library"],
+      resources: ["Fitbit Daily Activity dataset", "Garmin Connect activity data"],
+      category: "Research & Computational Analysis",
+      context: "Data Science · Statistical Modeling · Wearable Computing",
+      description: "A computational experiment investigating energy expenditure estimation through Fitbit dataset analysis and cross-device evaluation using Garmin data.",
+      status: "Ongoing",
+      url: "https://github.com/vankaaism/colibry",
+      animation: "calibry",
+    },
+    {
+      title: "The Right Data Paradox",
+      animation: "right-data",
+      category: "Research & Computational Analysis",
+      context: "Artificial Intelligence · Industrial Analytics · Model Drift",
+      description: "An analytical study examining data relevance, model drift, and adaptive artificial intelligence in oil and gas operations.",
+    },
+    {
+      title: "Stoicism in the Digital Age",
+      libraries: ["Manim"],
+      resources: ["Meditations, translated by George Long", "Ferry Irwandi’s YouTube video and its comments"],
+      category: "Research & Computational Analysis",
+      context: "Digital Humanities · Computational Text Analysis · Philosophy",
+      description: "An investigation into the changing representation of Stoicism in social media discourse through computational text analysis.",
+      status: "Ongoing",
+      animation: "stoicism",
     },
     {
       title: "AI for Regional Languages",
-      context: "Proposal essay", // small label above the title
-      category: "Research",
-      description:
-        "Proposal essay on using AI for low-resource Indonesian regional languages to widen access to opportunity in 3T areas.",
-      url: "", // TODO
-      image: "img/works/regional-languages.svg",
-      status: "in progress",
+      category: "Strategy & Social Innovation",
+      context: "Natural Language Processing · Digital Inclusion · Social Innovation",
+      description: "A conceptual proposal exploring how AI for low-resource Indonesian languages could expand access to opportunities in underserved regions.",
+      status: "Ongoing",
+      animation: "regional-languages",
     },
     {
-      title: "I've killed some versions of myself to be this calm.",
-      context: "Personal essay", // small label above the title
-      category: "Writing",
-      description: "A personal essay on freedom, agency and following an imposed direction.",
-      url: "", // TODO: Medium link
-      image: "img/works/essay.svg",
-      status: "published",
+      title: "Negarawan.id",
+      resources: ["Pemimpin.id leadership programs"],
+      category: "Strategy & Social Innovation",
+      context: "Program Management · Leadership · Strategic Planning",
+      description: "Contributions to the planning, management, and execution of leadership programs at Pemimpin.id.",
+      award: "Best Program Development Staff",
+      animation: "negarawan",
     },
   ],
 
