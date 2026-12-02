@@ -335,6 +335,22 @@
         <h4 id="project-preview-title">${esc(project.title)}</h4>
         ${project.context ? `<p class="project-preview__topics">${esc(project.context)}</p>` : ""}
         <p class="project-preview__description">${esc(project.description)}</p>
+        ${project.findings ? `<section class="project-findings" aria-labelledby="project-findings-title">
+          <h5 id="project-findings-title">Preliminary findings</h5>
+          <p>${esc(project.findings.summary)}</p>
+          <dl class="project-findings__metrics">
+            ${project.findings.metrics.map(({value, label}) => `
+              <div><dt>${esc(label)}</dt><dd>${esc(value)}</dd></div>`).join("")}
+          </dl>
+          <details class="project-findings__indicators">
+            <summary>View indicator counts</summary>
+            <ul>
+              ${project.findings.indicators.map(({label, count}) => `
+                <li><span>${esc(label)}</span><strong>${esc(count)}</strong></li>`).join("")}
+            </ul>
+          </details>
+          <p class="project-findings__note">${esc(project.findings.note)}</p>
+        </section>` : ""}
         ${project.libraries?.length || project.resources?.length ? `<dl class="project-preview__sources">
           ${project.libraries?.length ? `<div><dt>Libraries & frameworks</dt><dd>${esc(project.libraries.join(" · "))}</dd></div>` : ""}
           ${project.resources?.length ? `<div><dt>Resources</dt><dd>${esc(project.resources.join(" · "))}</dd></div>` : ""}

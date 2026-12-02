@@ -161,6 +161,24 @@ window.PORTFOLIO = {
       description: "An investigation into the changing representation of Stoicism in social media discourse through computational text analysis.",
       status: "Ongoing",
       animation: "stoicism",
+      findings: {
+        summary: "In this case study, the focus shifted from how to act well in Meditations, to accepting others’ reactions in Ferry Irwandi’s video, to questioning the need for approval in an audience comment.",
+        metrics: [
+          { value: "3,863", label: "Comments in the video export" },
+          { value: "401", label: "Comments matched at least one text pattern (10.4%)" },
+          { value: "20 of 36", label: "Manually identified interpretations detected by the filter" },
+        ],
+        indicators: [
+          { label: "Preparing for setbacks", count: 90 },
+          { label: "Religion and other traditions", count: 87 },
+          { label: "Control over responses and judgment", count: 82 },
+          { label: "Calm and inner attitude", count: 80 },
+          { label: "Questions and criticism", count: 50 },
+          { label: "Social validation and digital distance", count: 37 },
+          { label: "Character and integrity", count: 8 },
+        ],
+        note: "Indicators can overlap. The manual audit covered 100 comments. Of the 36 judged to contain an interpretation, the filter missed 16.",
+      },
     },
     {
       title: "AI for Regional Languages",
