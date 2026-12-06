@@ -61,25 +61,24 @@ window.PORTFOLIO = {
   ],
 
   // ── My Expertise ──
-  // icon: "code" | "layout" | "mobile" | "data" | "design" | "server" | "book"
   expertise: [
     {
       icon: "code",
-      title: "Software Development",
-      sub: "Python, data analysis, computer vision",
-      body: "I write Python for data analysis and small command-line tools, built on coursework in programming, linear algebra, discrete math and computer architecture. I'm currently learning computer vision.",
-    },
-    {
-      icon: "layout",
-      title: "Web Prototyping",
-      sub: "PWA, AI-assisted development",
-      body: "I design and build web prototypes with AI coding tools, taking an idea from interface design to a deployed, working app that people can use.",
+      title: "Artificial Intelligence & Software Development",
+      sub: "Python · Machine Learning · Data Analysis · Web Development",
+      body: "Zovanka applies computational thinking to solve problems, analyze data, and build functional digital solutions. His technical interests include machine learning, computational modeling, and human-centered artificial intelligence.",
     },
     {
       icon: "book",
-      title: "Research and Writing",
-      sub: "Philosophy, Psychology",
-      body: "My philosophy coursework covers epistemology, philosophy of mind, hermeneutics and phenomenology; my psychology coursework covers social, health and abnormal psychology. I write analytical papers and essays.",
+      title: "Research & Data Analysis",
+      sub: "Cognitive Science · Literature Review · Scientific Writing · Critical Thinking",
+      body: "Zovanka examines scientific literature, evaluates theoretical and empirical evidence, and communicates interdisciplinary findings. His research interests encompass human cognition, decision-making, and human–AI interaction.",
+    },
+    {
+      icon: "clipboard",
+      title: "Project & Program Management",
+      sub: "Strategic Planning · Stakeholder Management · Leadership · Program Execution",
+      body: "Zovanka translates strategic objectives into actionable initiatives through program planning, stakeholder engagement, and cross-functional collaboration. His experience spans educational programs, community engagement, and organizational management.",
     },
   ],
 

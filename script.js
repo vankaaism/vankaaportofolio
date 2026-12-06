@@ -11,6 +11,7 @@
     data: '<line x1="4" y1="20" x2="4" y2="10"/><line x1="10" y1="20" x2="10" y2="4"/><line x1="16" y1="20" x2="16" y2="13"/><line x1="22" y1="20" x2="2" y2="20"/>',
     design: '<path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><circle cx="11" cy="11" r="2"/>',
     book: '<path d="M2 4h6a4 4 0 0 1 4 4v13a3 3 0 0 0-3-3H2z"/><path d="M22 4h-6a4 4 0 0 0-4 4v13a3 3 0 0 1 3-3h7z"/>',
+    clipboard: '<rect x="5" y="5" width="14" height="16" rx="2"/><rect x="9" y="3" width="6" height="4" rx="1" fill="var(--card-bg)"/><path d="m8 12 1 1 2-2m2 1h3m-8 5 1 1 2-2m2 1h3"/>',
     server: '<rect x="2" y="3" width="20" height="7" rx="1"/><rect x="2" y="14" width="20" height="7" rx="1"/><line x1="6" y1="6.5" x2="6.01" y2="6.5"/><line x1="6" y1="17.5" x2="6.01" y2="17.5"/>',
   };
   const icon = (n) =>
@@ -103,18 +104,12 @@
 
   $("[data-expertise]").innerHTML = D.expertise
     .map(
-      (e, i) => `
+      (e) => `
       <article class="exp-card reveal">
-        <div class="exp-card__head">
-          ${icon(e.icon)}
-          <div class="exp-card__heading">
-            <h3 class="exp-card__title">${esc(e.title)}</h3>
-            ${e.sub ? `<p class="exp-card__sub">${esc(e.sub)}</p>` : ""}
-          </div>
-        </div>
-        <div class="exp-card__tag">&lt;h3&gt;</div>
+        ${icon(e.icon)}
+        <h3 class="exp-card__title">${esc(e.title)}</h3>
+        ${e.sub ? `<p class="exp-card__sub">${esc(e.sub)}</p>` : ""}
         <p class="exp-card__body">${esc(e.body)}</p>
-        <div class="exp-card__tag">&lt;/h3&gt;</div>
       </article>`
     )
     .join("");
