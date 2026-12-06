@@ -425,6 +425,21 @@
     }
   });
 
+  // ── Print / PDF project cards ──
+  $("[data-works-print]").innerHTML = P.map(
+    (p) => `
+      <article class="wp">
+        <div class="wp__img">${projectPoster(p) ? `<img src="${esc(projectPoster(p))}" alt="" />` : ""}</div>
+        <div class="wp__body">
+          <p class="wp__meta">${esc([p.category, p.context, p.status].filter(Boolean).join(" · "))}</p>
+          <h3 class="wp__title">${esc(p.title)}</h3>
+          ${p.description ? `<p class="wp__desc">${esc(p.description)}</p>` : ""}
+          ${p.award ? `<p class="wp__meta">${esc(p.award)}</p>` : ""}
+          ${p.url ? `<p class="wp__url">${esc(p.url.replace(/^https?:\/\//, "").replace(/\/$/, ""))}</p>` : ""}
+        </div>
+      </article>`
+  ).join("");
+
   // ── Experience (accordion; native <details name> = only one open at a time) ──
   if (D.experienceTitle) $("[data-experience-title]").textContent = D.experienceTitle;
   const BRIEF = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M10 3h4a2 2 0 0 1 2 2v1h4a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4V5a2 2 0 0 1 2-2zm0 3h4V5h-4v1z"/></svg>';
@@ -509,6 +524,12 @@
   document.querySelectorAll(".reveal").forEach((el, i) => {
     el.style.transitionDelay = `${(i % 3) * 80}ms`;
     io.observe(el);
+  });
+
+  // Printing / saving as PDF: show every section fully (open accordions, reveal everything).
+  addEventListener("beforeprint", () => {
+    document.querySelectorAll("details.exp").forEach((d) => { d.removeAttribute("name"); d.open = true; });
+    document.querySelectorAll(".reveal").forEach((el) => el.classList.add("in"));
   });
 
   const top = $(".to-top");

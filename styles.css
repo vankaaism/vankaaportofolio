@@ -969,3 +969,48 @@ html:has(.project-preview[open]) { overflow: hidden; }
   * { transition: none !important; scroll-behavior: auto !important; }
   .reveal { opacity: 1; transform: none; }
 }
+
+/* ── Print / PDF ─────────────────────────────────────────────── */
+.works-print { display: none; }
+@media print {
+  @page { size: A4; margin: 0; }
+  html, body { scroll-snap-type: none; background: var(--bg); }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; animation: none !important; transition: none !important; }
+  #hands-loader, .nav, .to-top { display: none !important; }
+  .reveal { opacity: 1 !important; transform: none !important; }
+
+  /* cover page */
+  .hi { min-height: 100vh; padding: 40px 0; }
+  .section { padding: 56px 40px; max-width: none; }
+  #expertise, #work, #experience { break-before: page; }
+
+  .expertise__grid, .exp-card, .card, .wp, .exp, .tcard, .featured { break-inside: avoid; }
+
+  /* Show every project as a print card. */
+  .works { display: block; break-after: page; }
+  .projects__title, .projects__tabs, .projects__stack, .projects__pages, .projects__close, .project-preview { display: none !important; }
+  .projects__folder { padding: 0; }
+  .projects__folder::before, .projects__front::before { display: none; }
+  .projects__front { position: static; height: auto; }
+  .projects__folder .projects__how { display: block; margin: 0; transform: none; }
+  .works-print { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .wp { display: flex; flex-direction: column; border-radius: 14px; overflow: hidden; background: var(--surface); box-shadow: 0 0 0 1px var(--line); }
+  .wp__img { aspect-ratio: 16 / 10; background: #F7F5F0; }
+  .wp__img img { width: 100%; height: 100%; object-fit: contain; }
+  .wp__body { padding: 14px 16px 16px; }
+  .wp__meta { margin: 0 0 4px; font: 500 10px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .wp__title { margin: 0 0 6px; font-size: 16px; line-height: 1.3; }
+  .wp__desc { margin: 0 0 8px; font-size: 12px; line-height: 1.5; color: var(--muted); }
+  .wp__url { margin: 0; font: 10.5px var(--mono); color: var(--accent-ink); word-break: break-all; }
+
+  /* How I work: show all five steps, hide the tabs */
+  .how__panel[hidden] { display: block !important; }
+  .how__panel + .how__panel { margin-top: 14px; }
+  .how__tabs { display: none; }
+
+  /* Experience: everything expanded */
+  details.exp > .exp__body { display: flex !important; }
+  .exp__toggle { display: none; }
+
+  .contact { break-before: page; break-inside: avoid; margin-top: 0; min-height: 100vh; }
+}
